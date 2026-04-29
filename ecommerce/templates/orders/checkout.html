@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Checkout — Vestiya Couture{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-700 mb-4">Checkout</h2>
+
+    <form method="POST" id="checkoutForm">
+        {% csrf_token %}
+        <div class="row g-4">
+
+            <!-- Delivery Address -->
+            <div class="col-lg-8">
+                <div class="checkout-card mb-4">
+                    <h5 class="fw-700 mb-4"><span class="step-number">1</span> Delivery Address</h5>
+
+                    {% if form.fields.address.queryset.exists %}
+                    <div class="mb-4">
+                        <h6 class="fw-600 mb-3">Saved Addresses</h6>
+                        <div class="row g-2">
+                            {% for addr in form.fields.address.queryset %}
+                            <div class="col-md-6">
+                                <label class="address-option w-100" for="addr_{{ addr.pk }}">
+                                    <input type="radio" name="address" id="addr_{{ addr.pk }}" value="{{ addr.pk }}"
+                                        class="d-none address-radio" {% if forloop.first %}checked{% endif %}>
+                                    <div class="address-card {% if forloop.first %}selected{% endif %}" id="addrCard_{{ addr.pk }}">
+                                        <div class="d-flex justify-content-between">
+                                            <strong class="small">{{ addr.full_name }}</strong>
+                                            <span class="badge bg-light text-dark small">{{ addr.get_address_type_display }}</span>
+                                        </div>
+                                        <p class="text-muted small mb-0 mt-1">{{ addr.address_line1 }}{% if addr.address_line2 %}, {{ addr.address_line2 }}{% endif %}</p>
+                                        <p class="text-muted small mb-0">{{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}</p>
+                                        <p class="text-muted small mb-0">📞 {{ addr.phone }}</p>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="mt-3">
+                            <button type="button" class="btn btn-outline-dark btn-sm" onclick="toggleNewAddress()">
+                                <i class="fas fa-plus me-1"></i> Add New Address
+                            </button>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- New Address Fields -->
+                    <div id="newAddressFields" {% if form.fields.address.queryset.exists %}style="display:none;"{% endif %}>
+                        <h6 class="fw-600 mb-3">Enter New Address</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-500">Full Name *</label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}<div class="text-danger small">{{ form.full_name.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-500">Phone *</label>
+                                {{ form.phone }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-500">Address Line 1 *</label>
+                                {{ form.address_line1 }}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-500">Address Line 2</label>
+                                {{ form.address_line2 }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-500">City *</label>
+                                {{ form.city }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-500">State *</label>
+                                {{ form.state }}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-500">Pincode *</label>
+                                {{ form.pincode }}
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    {{ form.save_address }}
+                                    <label class="form-check-label" for="{{ form.save_address.id_for_label }}">Save this address</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+                <div class="checkout-card">
+                    <h5 class="fw-700 mb-4"><span class="step-number">2</span> Payment Method</h5>
+                    <div class="row g-3">
+                        {% for value, label in form.fields.payment_method.choices %}
+                        <div class="col-6 col-md-3">
+                            <label class="payment-option w-100">
+                                <input type="radio" name="payment_method" value="{{ value }}" class="d-none payment-radio"
+                                    {% if value == 'cod' %}checked{% endif %}>
+                                <div class="payment-card {% if value == 'cod' %}selected{% endif %}">
+                                    <i class="fas {% if value == 'cod' %}fa-money-bill-wave{% elif value == 'card' %}fa-credit-card{% elif value == 'upi' %}fa-mobile-alt{% else %}fa-university{% endif %} fa-2x mb-2 text-accent"></i>
+                                    <p class="mb-0 small fw-500">{{ label }}</p>
+                                </div>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="order-summary-card sticky-top" style="top: 80px;">
+                    <h5 class="fw-700 mb-4"><span class="step-number">3</span> Order Summary</h5>
+                    {% for item in items %}
+                    <div class="d-flex gap-2 mb-3 align-items-center">
+                        {% with img=item.product.get_primary_image %}
+                        {% if img %}
+                        <img src="{{ img.image.url }}" alt="" class="rounded" style="width:50px;height:50px;object-fit:cover;">
+                        {% endif %}
+                        {% endwith %}
+                        <div class="flex-grow-1 small">
+                            <p class="mb-0 fw-500">{{ item.product.name }}</p>
+                            <p class="text-muted mb-0">{{ item.variant.size.name }} × {{ item.quantity }}</p>
+                        </div>
+                        <span class="fw-600 small">₹{{ item.get_total|intcomma }}</span>
+                    </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="summary-row"><span>Subtotal</span><span>₹{{ cart.get_total|intcomma }}</span></div>
+                    <div class="summary-row">
+                        <span>Shipping</span>
+                        <span>{% if cart.get_shipping_cost == 0 %}<span class="text-success">FREE</span>{% else %}₹{{ cart.get_shipping_cost }}{% endif %}</span>
+                    </div>
+                    <hr>
+                    <div class="summary-row fw-700 fs-5"><span>Total</span><span>₹{{ cart.get_grand_total|intcomma }}</span></div>
+
+                    <button type="submit" class="btn btn-accent btn-lg w-100 mt-3">
+                        <i class="fas fa-lock me-2"></i>Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Address card visual selection
+document.querySelectorAll('.address-radio').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.address-card').forEach(c => c.classList.remove('selected'));
+        document.getElementById('addrCard_' + this.value).classList.add('selected');
+    });
+});
+
+// Payment card visual selection
+document.querySelectorAll('.payment-radio').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('selected'));
+        this.closest('.payment-option').querySelector('.payment-card').classList.add('selected');
+    });
+});
+
+function toggleNewAddress() {
+    const fields = document.getElementById('newAddressFields');
+    const isHidden = fields.style.display === 'none';
+    fields.style.display = isHidden ? 'block' : 'none';
+    // Uncheck saved address when adding new
+    if (isHidden) {
+        document.querySelectorAll('.address-radio').forEach(r => r.checked = false);
+    }
+}
+</script>
+{% endblock %}

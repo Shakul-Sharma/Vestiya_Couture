@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Vestiya Couture — Shop Men's Fashion Online{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero Carousel (GitHub Images) ─────────────────────────────────────── -->
+{% if banners %}
+<section id="heroCarousel" class="carousel slide" data-bs-ride="carousel" data-bs-interval="5000">
+    <div class="carousel-inner">
+        {% for banner in banners %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <div class="hero-slide" style="background-image: url('{{ banner.image_url }}');">
+                <div class="hero-overlay" style="opacity: {{ banner.overlay_opacity }};"></div>
+                <div class="hero-bottom-fade"></div>
+                <div class="container h-100">
+                    <div class="row h-100 align-items-center">
+                        <div class="col-lg-6 col-xl-5">
+                            <div class="hero-content" style="color: {{ banner.text_color }};">
+                                {% if banner.subtitle %}
+                                <span class="hero-eyebrow">{{ banner.subtitle }}</span>
+                                {% endif %}
+                                {% if banner.title %}
+                                <h1 class="hero-title">{{ banner.title }}</h1>
+                                {% endif %}
+                                <div class="hero-ctas mt-4">
+                                    {% if banner.cta_text and banner.cta_url %}
+                                    <a href="{{ banner.cta_url }}" class="btn btn-accent btn-hero-cta">
+                                        {{ banner.cta_text }} <i class="fas fa-arrow-right ms-2"></i>
+                                    </a>
+                                    {% else %}
+                                    <a href="{% url 'products:list' %}" class="btn btn-accent btn-hero-cta">
+                                        Shop Now <i class="fas fa-arrow-right ms-2"></i>
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'products:list' %}?sort=newest" class="btn btn-hero-ghost">New Arrivals</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <button class="hero-nav hero-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+        <i class="fas fa-chevron-left"></i>
+    </button>
+    <button class="hero-nav hero-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+        <i class="fas fa-chevron-right"></i>
+    </button>
+
+    <div class="hero-dots">
+        {% for banner in banners %}
+        <button class="hero-dot {% if forloop.first %}active{% endif %}"
+            data-bs-target="#heroCarousel" data-bs-slide-to="{{ forloop.counter0 }}"></button>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+<!-- Fallback hero when no banners configured -->
+<section class="hero-fallback">
+    <div class="hero-fallback-deco" aria-hidden="true">STYLE</div>
+    <div class="container h-100 position-relative" style="z-index:2;">
+        <div class="row h-100 align-items-center">
+            <div class="col-lg-7">
+                <span class="hero-eyebrow">New Collection · 2024</span>
+                <h1 class="hero-fallback-title">
+                    Dress Like You<br>
+                    <span class="hero-highlight">Mean It.</span>
+                </h1>
+                <p class="hero-fallback-sub">Premium fashion at unbeatable prices.<br class="d-none d-md-block"> Tees, hoodies, joggers &amp; more — built for the bold.</p>
+                <div class="hero-ctas mb-4">
+                    <a href="{% url 'products:list' %}" class="btn btn-accent btn-hero-cta">
+                        Shop Now <i class="fas fa-arrow-right ms-2"></i>
+                    </a>
+                    <a href="{% url 'products:list' %}?sort=newest" class="btn btn-hero-ghost">New Arrivals</a>
+                </div>
+                <div class="hero-quick-links">
+                    <a href="{% url 'products:list' %}" class="hero-pill">T-Shirts</a>
+                    <a href="{% url 'products:list' %}" class="hero-pill">Hoodies</a>
+                    <a href="{% url 'products:list' %}" class="hero-pill">Joggers</a>
+                    <a href="{% url 'products:list' %}" class="hero-pill">Oversized</a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-flex justify-content-end align-items-center">
+                <div class="hero-stat-cards">
+                    <div class="hero-stat-card">
+                        <span class="hero-stat-num">50%</span>
+                        <span class="hero-stat-label">Sale Live Now</span>
+                    </div>
+                    <div class="hero-stat-card hero-stat-card--sm">
+                        <i class="fas fa-star text-warning me-1"></i>
+                        <span class="hero-stat-num">4.8</span>
+                        <span class="hero-stat-label">Avg. Rating</span>
+                    </div>
+                    <div class="hero-stat-card hero-stat-card--sm">
+                        <span class="hero-stat-num">10K+</span>
+                        <span class="hero-stat-label">Happy Customers</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── Trust Badges ───────────────────────────────────────────────────────── -->
+<section class="trust-badges py-3 bg-white border-bottom">
+    <div class="container">
+        <div class="row text-center g-3">
+            <div class="col-6 col-md-3">
+                <div class="trust-item"><i class="fas fa-shipping-fast text-accent me-2"></i><span>Free Shipping ₹499+</span></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="trust-item"><i class="fas fa-undo text-accent me-2"></i><span>7-Day Returns</span></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="trust-item"><i class="fas fa-shield-alt text-accent me-2"></i><span>Secure Payments</span></div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="trust-item"><i class="fas fa-headset text-accent me-2"></i><span>24/7 Support</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── Categories Grid ───────────────────────────────────────────────────── -->
+{% if categories %}
+<section class="py-5">
+    <div class="container">
+        <div class="section-header text-center mb-4">
+            <h2 class="section-title">Shop by Category</h2>
+            <p class="section-subtitle text-muted">Find your style, your way</p>
+        </div>
+        <div class="row g-3">
+            {% for cat in categories %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{{ cat.get_absolute_url }}" class="category-card">
+                    <div class="category-img-wrap">
+                        {% if cat.image %}
+                        <img src="{{ cat.image.url }}" alt="{{ cat.name }}" class="category-img">
+                        {% else %}
+                        <div class="category-placeholder"><i class="fas fa-tshirt fa-2x text-accent"></i></div>
+                        {% endif %}
+                    </div>
+                    <span class="category-name">{{ cat.name }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── Featured Products ─────────────────────────────────────────────────── -->
+{% if featured_products %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="section-header d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h2 class="section-title mb-1">Featured Collection</h2>
+                <p class="section-subtitle text-muted mb-0">Handpicked favourites</p>
+            </div>
+            <a href="{% url 'products:list' %}?is_featured=true" class="btn btn-outline-dark btn-sm">View All</a>
+        </div>
+        <div class="row g-3">
+            {% for product in featured_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include 'products/_product_card.html' with product=product %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- ── Promo Banner ───────────────────────────────────────────────────────── -->
+<section class="promo-strip py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h3 class="fw-800 mb-1 text-white">Get 10% off your first order</h3>
+                <p class="text-white-50 mb-0">Use code <strong class="text-white">FIRST10</strong> at checkout. Minimum order ₹499.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{% url 'products:list' %}" class="btn btn-light btn-lg px-5 fw-600">Shop Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── New Arrivals ───────────────────────────────────────────────────────── -->
+{% if new_arrivals %}
+<section class="py-5">
+    <div class="container">
+        <div class="section-header d-flex align-items-center justify-content-between mb-4">
+            <div>
+                <h2 class="section-title mb-1">New Arrivals</h2>
+                <p class="section-subtitle text-muted mb-0">Fresh drops every week</p>
+            </div>
+            <a href="{% url 'products:list' %}?sort=newest" class="btn btn-outline-dark btn-sm">View All</a>
+        </div>
+        <div class="row g-3">
+            {% for product in new_arrivals %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {% include 'products/_product_card.html' with product=product %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

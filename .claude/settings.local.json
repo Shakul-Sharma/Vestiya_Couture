@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wmic logicaldisk *)",
+      "PowerShell(docker system prune -af 2>&1)",
+      "PowerShell(docker system df)",
+      "Bash(docker system *)",
+      "Bash(docker info *)",
+      "Bash(powershell -Command \"\\(Get-PSDrive C\\).Free / 1GB\")"
+    ]
+  }
+}

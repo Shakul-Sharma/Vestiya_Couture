@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Create Account — Vestiya Couture{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="text-center mb-4">
+            <h3 class="fw-800">Create Account</h3>
+            <p class="text-muted">Join thousands of happy shoppers</p>
+        </div>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-6">
+                    <label class="form-label fw-500">First Name</label>
+                    {{ form.first_name }}
+                    {% if form.first_name.errors %}<div class="text-danger small">{{ form.first_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-6">
+                    <label class="form-label fw-500">Last Name</label>
+                    {{ form.last_name }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-500">Email Address</label>
+                    {{ form.email }}
+                    {% if form.email.errors %}<div class="text-danger small">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-500">Phone (optional)</label>
+                    {{ form.phone }}
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-500">Password</label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}<div class="text-danger small">{{ form.password1.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-500">Confirm Password</label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}<div class="text-danger small">{{ form.password2.errors.0 }}</div>{% endif %}
+                </div>
+            </div>
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger small mt-3">{{ form.non_field_errors.0 }}</div>
+            {% endif %}
+            <button type="submit" class="btn btn-accent btn-lg w-100 mt-4 mb-3">Create Account</button>
+            <p class="text-center text-muted small mb-0">Already have an account? <a href="{% url 'users:login' %}" class="fw-600 text-accent text-decoration-none">Login</a></p>
+        </form>
+    </div>
+</div>
+{% endblock %}

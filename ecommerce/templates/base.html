@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Vestiya Couture — Men's Fashion{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Shop men's fashion — T-Shirts, Hoodies, Joggers and more.{% endblock %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Top Banner -->
+<div class="top-banner">
+    <div class="container-fluid">
+        <p class="mb-0"><i class="fas fa-shipping-fast me-2"></i>FREE SHIPPING on orders above ₹499 | <span class="fw-bold">Use code FIRST10 for 10% off your first order</span></p>
+    </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top" id="mainNav">
+    <div class="container">
+        <a class="navbar-brand fw-800" href="{% url 'products:home' %}">
+            <span class="brand-logo">VESTIYA<span class="text-accent">COUTURE</span></span>
+        </a>
+
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav mx-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'products:list' %}">All Products</a>
+                </li>
+                {% for cat in nav_categories %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ cat.get_absolute_url }}">{{ cat.name }}</a>
+                </li>
+                {% endfor %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'products:list' %}?gender=M">Men</a>
+                </li>
+            </ul>
+
+            <div class="navbar-actions d-flex align-items-center gap-3">
+                <!-- Search -->
+                <form class="d-flex search-form" action="{% url 'products:search' %}" method="GET">
+                    <div class="search-wrapper">
+                        <input class="form-control search-input" type="search" name="q" placeholder="Search products..." value="{{ request.GET.q }}">
+                        <button class="btn search-btn" type="submit"><i class="fas fa-search"></i></button>
+                    </div>
+                </form>
+
+                <!-- Wishlist -->
+                {% if user.is_authenticated %}
+                <a href="{% url 'users:wishlist' %}" class="nav-icon-btn" title="Wishlist">
+                    <i class="fas fa-heart"></i>
+                </a>
+                {% endif %}
+
+                <!-- Cart -->
+                <a href="{% url 'cart:detail' %}" class="nav-icon-btn cart-icon" title="Cart">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="cart-badge" id="cartBadge">{{ cart_count }}</span>
+                </a>
+
+                <!-- User Menu -->
+                {% if user.is_authenticated %}
+                <div class="dropdown">
+                    <button class="nav-icon-btn dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><span class="dropdown-item-text fw-600 text-dark">{{ user.get_full_name }}</span></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'users:profile' %}"><i class="fas fa-user me-2"></i>My Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'orders:list' %}"><i class="fas fa-box me-2"></i>My Orders</a></li>
+                        <li><a class="dropdown-item" href="{% url 'users:wishlist' %}"><i class="fas fa-heart me-2"></i>Wishlist</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                    </ul>
+                </div>
+                {% else %}
+                <a href="{% url 'users:login' %}" class="btn btn-outline-light btn-sm px-3">Login</a>
+                <a href="{% url 'users:register' %}" class="btn btn-accent btn-sm px-3">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Toast Container -->
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index:9999">
+    {% for message in messages %}
+    <div class="toast align-items-center text-white {% if message.tags == 'error' %}bg-danger{% elif message.tags == 'warning' %}bg-warning text-dark{% elif message.tags == 'success' %}bg-success{% else %}bg-info{% endif %} border-0 show" role="alert" data-bs-autohide="true" data-bs-delay="4000">
+        <div class="d-flex">
+            <div class="toast-body">{{ message }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+    {% endfor %}
+    <!-- Dynamic toasts injected by JS -->
+    <div id="dynamicToastArea"></div>
+</div>
+
+<!-- Main Content -->
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="footer mt-auto">
+    <div class="container">
+        <div class="row g-4 py-5">
+            <div class="col-lg-4">
+                <h5 class="fw-800 mb-3">VESTIYA<span class="text-accent">COUTURE</span></h5>
+                <p class="text-muted">India's coolest fashion destination for men. Graphic tees, hoodies, joggers and more — all at unbeatable prices.</p>
+                <div class="social-icons mt-3">
+                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6 class="fw-700 mb-3 text-uppercase">Shop</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="{% url 'products:list' %}">All Products</a></li>
+                    {% for cat in nav_categories %}
+                    <li><a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-lg-2 col-6">
+                <h6 class="fw-700 mb-3 text-uppercase">Help</h6>
+                <ul class="list-unstyled footer-links">
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Shipping Policy</a></li>
+                    <li><a href="#">Return Policy</a></li>
+                    <li><a href="#">Track Order</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-4">
+                <h6 class="fw-700 mb-3 text-uppercase">Stay Updated</h6>
+                <p class="text-muted">Get exclusive deals and new arrivals straight to your inbox.</p>
+                <form class="newsletter-form" onsubmit="return false;">
+                    <div class="input-group">
+                        <input type="email" class="form-control" placeholder="Your email address">
+                        <button class="btn btn-accent" type="submit">Subscribe</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <hr>
+        <div class="row py-3">
+            <div class="col-md-6">
+                <p class="mb-0 text-muted small">© 2024 Vestiya Couture. All rights reserved.</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <span class="text-muted small">🔒 Secure payments</span>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/main.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+
+{% block title %}Shopping Cart — Vestiya Couture{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-700 mb-4">Shopping Cart <span class="text-muted fw-400 fs-5">({{ cart.get_item_count }} items)</span></h2>
+
+    {% if items %}
+    <div class="row g-4">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="cart-items-wrapper">
+                {% for item in items %}
+                <div class="cart-item" id="cartItem{{ item.pk }}">
+                    <div class="row align-items-center g-3">
+                        <!-- Image -->
+                        <div class="col-3 col-md-2">
+                            {% with img=item.product.get_primary_image %}
+                            {% if img %}
+                            <img src="{{ img.image.url }}" alt="{{ item.product.name }}" class="cart-item-img">
+                            {% else %}
+                            <div class="cart-item-placeholder"><i class="fas fa-tshirt"></i></div>
+                            {% endif %}
+                            {% endwith %}
+                        </div>
+                        <!-- Info -->
+                        <div class="col-9 col-md-5">
+                            <a href="{{ item.product.get_absolute_url }}" class="cart-item-name">{{ item.product.name }}</a>
+                            <p class="text-muted small mb-0">Size: {{ item.variant.size.name }}{% if item.variant.color %} / {{ item.variant.color.name }}{% endif %}</p>
+                            <p class="fw-600 mb-0 mt-1">₹{{ item.product.price|intcomma }}</p>
+                        </div>
+                        <!-- Quantity -->
+                        <div class="col-6 col-md-3">
+                            <div class="quantity-selector d-flex align-items-center">
+                                <button class="qty-btn" onclick="updateCart({{ item.pk }}, {{ item.quantity|add:'-1' }})">−</button>
+                                <span class="qty-display" id="qty{{ item.pk }}">{{ item.quantity }}</span>
+                                <button class="qty-btn" onclick="updateCart({{ item.pk }}, {{ item.quantity|add:'1' }})">+</button>
+                            </div>
+                        </div>
+                        <!-- Total + Remove -->
+                        <div class="col-6 col-md-2 text-end">
+                            <p class="fw-700 mb-1" id="itemTotal{{ item.pk }}">₹{{ item.get_total|intcomma }}</p>
+                            <button class="btn-remove-item" onclick="removeItem({{ item.pk }})" title="Remove">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="order-summary-card sticky-top" style="top: 80px;">
+                <h5 class="fw-700 mb-4">Order Summary</h5>
+
+                <div class="summary-row"><span>Subtotal</span><span id="cartTotal">₹{{ cart.get_total|intcomma }}</span></div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span id="shippingCost">
+                        {% if cart.get_shipping_cost == 0 %}
+                        <span class="text-success">FREE</span>
+                        {% else %}
+                        ₹{{ cart.get_shipping_cost }}
+                        {% endif %}
+                    </span>
+                </div>
+                {% if cart.get_shipping_cost > 0 %}
+                <p class="text-muted small">Add ₹{{ 499|add:'-'|add:cart.get_total|floatformat:0 }} more for free shipping</p>
+                {% endif %}
+                <hr>
+                <div class="summary-row fw-700 fs-5"><span>Total</span><span id="grandTotal">₹{{ cart.get_grand_total|intcomma }}</span></div>
+
+                <a href="{% url 'orders:checkout' %}" class="btn btn-accent btn-lg w-100 mt-3">
+                    Proceed to Checkout <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+                <a href="{% url 'products:list' %}" class="btn btn-outline-dark w-100 mt-2">Continue Shopping</a>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-bag fa-4x text-muted mb-4"></i>
+        <h4 class="text-muted">Your cart is empty</h4>
+        <p class="text-muted">Add some awesome products to your cart!</p>
+        <a href="{% url 'products:list' %}" class="btn btn-accent btn-lg px-5 mt-2">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateCart(itemId, qty) {
+    fetch('{% url "cart:update" %}', {
+        method: 'POST',
+        headers: {'X-CSRFToken': getCsrfToken(), 'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `item_id=${itemId}&quantity=${qty}`
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            if (qty <= 0) {
+                document.getElementById(`cartItem${itemId}`).remove();
+            } else {
+                document.getElementById(`qty${itemId}`).textContent = qty;
+                document.getElementById(`itemTotal${itemId}`).textContent = '₹' + Number(data.item_total).toLocaleString('en-IN');
+            }
+            document.getElementById('cartTotal').textContent = '₹' + Number(data.cart_total).toLocaleString('en-IN');
+            document.getElementById('grandTotal').textContent = '₹' + Number(data.grand_total).toLocaleString('en-IN');
+            document.getElementById('shippingCost').textContent = data.shipping_cost == '0' ? 'FREE' : '₹' + data.shipping_cost;
+            document.getElementById('cartBadge').textContent = data.cart_count;
+        }
+    });
+}
+
+function removeItem(itemId) {
+    fetch('{% url "cart:remove" %}', {
+        method: 'POST',
+        headers: {'X-CSRFToken': getCsrfToken(), 'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `item_id=${itemId}`
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById(`cartItem${itemId}`).remove();
+            document.getElementById('cartTotal').textContent = '₹' + Number(data.cart_total).toLocaleString('en-IN');
+            document.getElementById('grandTotal').textContent = '₹' + Number(data.grand_total).toLocaleString('en-IN');
+            document.getElementById('cartBadge').textContent = data.cart_count;
+            if (data.cart_count === 0) location.reload();
+        }
+    });
+}
+</script>
+{% endblock %}

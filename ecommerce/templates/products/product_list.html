@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shop All Products — Vestiya Couture{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+    <div class="row g-4">
+
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3">
+            <div class="filter-sidebar sticky-top" style="top: 80px;">
+                <div class="filter-header d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="fw-700 mb-0">Filters</h5>
+                    <a href="{% url 'products:list' %}" class="text-muted small text-decoration-none">Clear All</a>
+                </div>
+                <form method="GET" id="filterForm">
+                    <!-- Keep sort param -->
+                    <input type="hidden" name="sort" value="{{ sort }}">
+
+                    <!-- Category -->
+                    <div class="filter-group">
+                        <h6 class="filter-label">Category</h6>
+                        {{ filter.form.category }}
+                    </div>
+
+                    <!-- Gender -->
+                    <div class="filter-group">
+                        <h6 class="filter-label">Gender</h6>
+                        {{ filter.form.gender }}
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="filter-group">
+                        <h6 class="filter-label">Price Range</h6>
+                        <div class="d-flex gap-2">
+                            {{ filter.form.min_price }}
+                            <span class="align-self-center text-muted">—</span>
+                            {{ filter.form.max_price }}
+                        </div>
+                    </div>
+
+                    <!-- Sizes -->
+                    <div class="filter-group">
+                        <h6 class="filter-label">Size</h6>
+                        <div class="size-options">
+                            {{ filter.form.size }}
+                        </div>
+                    </div>
+
+                    <!-- Colors -->
+                    <div class="filter-group">
+                        <h6 class="filter-label">Color</h6>
+                        {{ filter.form.color }}
+                    </div>
+
+                    <!-- Search -->
+                    <div class="filter-group">
+                        <h6 class="filter-label">Search</h6>
+                        {{ filter.form.search }}
+                    </div>
+
+                    <button type="submit" class="btn btn-dark w-100 mt-3">Apply Filters</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="col-lg-9">
+            <!-- Toolbar -->
+            <div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+                <p class="mb-0 text-muted">Showing <strong>{{ total_count }}</strong> products</p>
+                <div class="d-flex align-items-center gap-2">
+                    <label class="mb-0 text-muted small fw-500">Sort by:</label>
+                    <select class="form-select form-select-sm" style="width:auto;" onchange="applySorting(this.value)">
+                        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                        <option value="popular" {% if sort == 'popular' %}selected{% endif %}>Most Popular</option>
+                        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top Rated</option>
+                        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if page_obj.object_list %}
+            <div class="row g-3" id="productGrid">
+                {% for product in page_obj %}
+                <div class="col-6 col-md-4 col-xl-3">
+                    {% include 'products/_product_card.html' with product=product %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav class="mt-5 d-flex justify-content-center">
+                <ul class="pagination">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% for key, val in request.GET.items %}{% if key != 'page' %}{{ key }}={{ val }}&{% endif %}{% endfor %}page={{ page_obj.previous_page_number }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% for key, val in request.GET.items %}{% if key != 'page' %}{{ key }}={{ val }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% for key, val in request.GET.items %}{% if key != 'page' %}{{ key }}={{ val }}&{% endif %}{% endfor %}page={{ page_obj.next_page_number }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No products found</h4>
+                <p class="text-muted">Try adjusting your filters or <a href="{% url 'products:list' %}">browse all products</a>.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function applySorting(value) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort', value);
+    url.searchParams.delete('page');
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}My Orders — Vestiya Couture{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="fw-700 mb-4">My Orders</h2>
+    {% if orders %}
+    <div class="row g-3">
+        {% for order in orders %}
+        <div class="col-12">
+            <div class="order-card">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-3">
+                        <p class="text-muted small mb-0">Order Number</p>
+                        <p class="fw-700 mb-0 text-accent">#{{ order.order_number }}</p>
+                        <p class="text-muted small mb-0">{{ order.created_at|date:"M d, Y" }}</p>
+                    </div>
+                    <div class="col-md-3">
+                        <p class="text-muted small mb-0">Items</p>
+                        <p class="fw-500 mb-0">{{ order.items.count }} item{{ order.items.count|pluralize }}</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted small mb-0">Total</p>
+                        <p class="fw-700 mb-0">₹{{ order.total|intcomma }}</p>
+                    </div>
+                    <div class="col-md-2">
+                        <p class="text-muted small mb-0">Status</p>
+                        <span class="badge status-badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                    </div>
+                    <div class="col-md-2 text-md-end">
+                        <a href="{% url 'orders:detail' order.order_number %}" class="btn btn-outline-dark btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-box-open fa-4x text-muted mb-4"></i>
+        <h4 class="text-muted">No orders yet</h4>
+        <a href="{% url 'products:list' %}" class="btn btn-accent btn-lg px-5 mt-2">Start Shopping</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
